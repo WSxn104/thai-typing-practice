@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ฝึกพิมพ์สัมผัสภาษาไทย | Thai Typing Practice</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        thai: ['"Noto Sans Thai"', '"Sarabun"', '"Prompt"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Noto Sans Thai, Sarabun, Prompt & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Prompt:wght@400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tone.js for subtle sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.min.js"></script>
+    <style>
+        /* Custom styles for crisp Thai typography and smooth animations */
+        body {
+            font-family: 'Noto Sans Thai', 'Sarabun', 'Prompt', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        
+        /* Generous line height prevents Thai vowels & tone marks from clipping */
+        .thai-text-area {
+            line-height: 2.35;
+            letter-spacing: 0.015em;
+        }
+
+        .word-item {
+            display: inline-flex;
+            align-items: baseline;
+            padding: 0.35rem 0.6rem;
+            margin: 0.25rem 0.2rem;
+            border-radius: 0.65rem;
+            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+            border: 1.5px solid transparent;
+            position: relative;
+        }
+
+        .word-current {
+            background-color: rgba(99, 102, 241, 0.12);
+            border-color: rgba(99, 102, 241, 0.45);
+            color: #1e293b;
+            box-shadow: 0 2px 8px -2px rgba(99, 102, 241, 0.18);
+        }
+
+        .dark .word-current {
+            background-color: rgba(99, 102, 241, 0.22);
+            border-color: rgba(129, 140, 248, 0.55);
+            color: #f8fafc;
+        }
+
+        /* Red highlight when current active word has a mismatch */
+        .word-current-error {
+            background-color: rgba(244, 63, 94, 0.12) !important;
+            border-color: rgba(244, 63, 94, 0.65) !important;
+            color: #e11d48 !important;
+        }
+
+        .dark .word-current-error {
+            background-color: rgba(244, 63, 94, 0.22) !important;
+            border-color: rgba(251, 113, 133, 0.7) !important;
+            color: #fda4af !important;
+        }
+
+        /* Contiguous overlay text layer to keep Thai OpenType shaping 100% intact */
+        .word-overlay-wrapper {
+            position: relative;
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .word-overlay-typed {
+            position: absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+
+        .word-done-correct {
+            color: #10b981;
+        }
+
+        .dark .word-done-correct {
+            color: #34d399;
+        }
+
+        .word-done-error {
+            color: #ef4444;
+            text-decoration: underline wavy #ef4444;
+            text-underline-offset: 6px;
+        }
+
+        .caret-blink {
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.65);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-brand-500/30">
+
+    <!-- Header / Navbar -->
+    <header class="w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/25">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-none">
+                    พิมพ์ไทย<span class="text-brand-600 dark:text-brand-400">คล่อง</span>
+                </h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">ฝึกพิมพ์สัมผัสภาษาไทย & วิเคราะห์คำผิด</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <!-- Language Toggle Pill -->
+            <div class="flex items-center bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-1 shadow-sm" id="langToggleGroup">
+                <button data-lang="th" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm">
+                    ไทย (TH)
+                </button>
+                <button data-lang="en" class="lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    English (EN)
+                </button>
+            </div>
+
+            <!-- Sound Toggle Button -->
+            <button id="soundToggleBtn" title="เปิด/ปิดเสียงพิมพ์" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <svg id="soundOnIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                </svg>
+                <svg id="soundOffIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                </svg>
+            </button>
+
+            <!-- Theme Toggle Button -->
+            <button id="themeToggleBtn" title="เปลี่ยนโหมดสี สว่าง/มืด" class="p-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                <svg id="moonIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+                </svg>
+                <svg id="sunIcon" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 flex flex-col justify-center py-4 sm:py-8">
+        
+        <!-- Controls Bar: Mode & Length -->
+        <section id="controlsSection" class="mb-6 bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 sm:p-4 shadow-sm flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
+            <!-- Category / Mode Selector -->
+            <div class="flex flex-wrap items-center gap-1.5" id="modeButtons">
+                <button data-mode="common" class="mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-brand-600 text-white shadow-sm">
+                    คำศัพท์ทั่วไป
+                </button>
+                <button data-mode="sentences" class="mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    ประโยคภาษาไทย
+                </button>
+                <button data-mode="tricky" class="mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    คำยาก / สระซับซ้อน
+                </button>
+                <button data-mode="custom" class="mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    กำหนดข้อความเอง
+                </button>
+            </div>
+
+            <!-- Right controls: Word Count & Auto-Advance -->
+            <div class="flex flex-wrap items-center gap-3 justify-between lg:justify-end border-t lg:border-t-0 pt-3 lg:pt-0 border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl" id="lengthButtons">
+                    <button data-length="10" class="length-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">10 คำ</button>
+                    <button data-length="20" class="length-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-sm">20 คำ</button>
+                    <button data-length="30" class="length-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">30 คำ</button>
+                </div>
+
+                <label class="flex items-center gap-2 cursor-pointer select-none text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <input type="checkbox" id="autoAdvanceToggle" class="w-4 h-4 rounded text-brand-600 focus:ring-brand-500 border-slate-300 dark:border-slate-600 dark:bg-slate-800">
+                    <span>ข้ามอัตโนมัติเมื่อถูก</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- Custom Text Input Area (Hidden by default) -->
+        <section id="customTextPanel" class="hidden mb-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+            <label for="customTextarea" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
+                วางข้อความหรือคำที่ต้องการฝึก (คั่นแต่ละคำด้วยเว้นวรรค หรือขึ้นบรรทัดใหม่):
+            </label>
+            <textarea id="customTextarea" rows="3" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 p-3 text-base focus:outline-none focus:ring-2 focus:ring-brand-500" placeholder="เช่น สวัสดี ประเทศไทย การพัฒนา ฝึกฝน ความสำเร็จ"></textarea>
+            <div class="mt-3 flex justify-end gap-2">
+                <button id="cancelCustomBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">ยกเลิก</button>
+                <button id="applyCustomBtn" class="px-4 py-2 rounded-xl text-sm font-medium bg-brand-600 text-white hover:bg-brand-700 transition-colors shadow-sm">เริ่มฝึกข้อความนี้</button>
+            </div>
+        </section>
+
+        <!-- Targeted Retry Banner (Shown when practicing problem words) -->
+        <div id="retryBanner" class="hidden mb-4 px-4 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 flex items-center justify-between gap-2 text-amber-800 dark:text-amber-300 text-sm">
+            <div class="flex items-center gap-2 font-medium">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-amber-500 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>โหมดฝึกซ้ำเฉพาะคำที่มีปัญหา (<span id="retryCountLabel">0</span> คำ)</span>
+            </div>
+            <button id="exitRetryBtn" class="text-xs underline hover:text-amber-900 dark:hover:text-amber-200">กลับสู่โหมดปกติ</button>
+        </div>
+
+        <!-- Live Metrics Bar -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center shadow-sm">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">ความเร็ว (WPM)</span>
+                <span id="liveWpm" class="text-2xl sm:text-3xl font-bold text-brand-600 dark:text-brand-400 mt-0.5 tabular-nums">0</span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center shadow-sm">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">ความแม่นยำ</span>
+                <span id="liveAccuracy" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums">100%</span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center shadow-sm">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">เวลา</span>
+                <span id="liveTimer" class="text-2xl sm:text-3xl font-bold text-slate-700 dark:text-slate-200 mt-0.5 tabular-nums">0.0s</span>
+            </div>
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3.5 sm:p-4 flex flex-col items-center justify-center shadow-sm">
+                <span class="text-xs font-medium text-slate-500 dark:text-slate-400">ความคืบหน้า</span>
+                <span id="liveProgress" class="text-2xl sm:text-3xl font-bold text-slate-700 dark:text-slate-200 mt-0.5 tabular-nums">0/20</span>
+            </div>
+        </section>
+
+        <!-- Keyboard Warning Badge (English Detected / Caps Lock) -->
+        <div id="warningContainer" class="h-8 mb-2 flex items-center justify-center gap-2">
+            <div id="langWarningBadge" class="hidden px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-1.5 border border-rose-200 dark:border-rose-800/50 animate-pulse">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                <span id="langWarningText">ตรวจพบตัวอักษรภาษาอังกฤษ กรุณาเปลี่ยนแป้นพิมพ์เป็นภาษาไทย!</span>
+            </div>
+            <div id="capsWarningBadge" class="hidden px-3 py-1 rounded-full bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center gap-1.5 border border-amber-200 dark:border-amber-800/50">
+                Caps Lock เปิดอยู่
+            </div>
+        </div>
+
+        <!-- Typing Display & Input Box -->
+        <section class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-8 shadow-sm transition-shadow focus-within:ring-2 focus-within:ring-brand-500/40 focus-within:border-brand-500">
+            
+            <!-- Words Display Area -->
+            <div id="wordsDisplay" class="thai-text-area text-2xl sm:text-3xl font-medium text-slate-400 dark:text-slate-500 select-none min-h-[150px] max-h-[260px] overflow-y-auto flex flex-wrap content-start mb-6 cursor-text" title="คลิกเพื่อเริ่มพิมพ์">
+                <!-- Words injected dynamically -->
+            </div>
+
+            <!-- Input Row -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div class="relative flex-1">
+                    <input type="text" id="typingInput" 
+                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                        placeholder="เริ่มพิมพ์คำที่ไฮไลต์ที่นี่... (กด Spacebar เพื่อไปคำถัดไป)"
+                        class="w-full text-xl sm:text-2xl font-medium bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 rounded-2xl px-4 py-3.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 text-slate-900 dark:text-white transition-all placeholder:text-slate-400 placeholder:text-base sm:placeholder:text-lg" />
+                </div>
+                <button id="restartBtn" title="เริ่มรอบใหม่ (หรือกด Tab + Enter)" class="shrink-0 px-5 py-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold flex items-center justify-center gap-2 transition-colors active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                    </svg>
+                    <span>เริ่มใหม่</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Subtle Tip -->
+        <p class="text-center text-xs text-slate-400 dark:text-slate-500 mt-5">
+            เคล็ดลับ: กด <kbd class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-sans font-semibold">Spacebar</kbd> เพื่อส่งคำและไปคำถัดไป • ระบบจะจดจำคำที่พิมพ์ผิด ลบบ่อย หรือพิมพ์ช้า เพื่อให้คุณกดฝึกซ้ำได้ทันทีหลังจบ!
+        </p>
+    </main>
+
+    <!-- Post-Session Results & Problem Words Modal -->
+    <div id="resultsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl shadow-2xl overflow-hidden my-auto transform transition-all">
+            
+            <!-- Modal Header -->
+            <div class="bg-gradient-to-r from-brand-600 to-indigo-600 px-6 py-5 text-white flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold">สรุปผลการฝึกพิมพ์ 🎉</h2>
+                    <p class="text-brand-100 text-sm mt-0.5">วิเคราะห์ความเร็วและคำที่ควรฝึกเพิ่มเติม</p>
+                </div>
+                <button id="closeModalBtn" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-6 max-h-[75vh] overflow-y-auto">
+                <!-- Overall Stats Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 text-center border border-slate-100 dark:border-slate-800">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">ความเร็ว (WPM)</div>
+                        <div id="resWpm" class="text-2xl sm:text-3xl font-bold text-brand-600 dark:text-brand-400 mt-1">0</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 text-center border border-slate-100 dark:border-slate-800">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">ความแม่นยำ</div>
+                        <div id="resAccuracy" class="text-2xl sm:text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">0%</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 text-center border border-slate-100 dark:border-slate-800">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">เวลารวม</div>
+                        <div id="resTime" class="text-2xl sm:text-3xl font-bold text-slate-700 dark:text-slate-200 mt-1">0s</div>
+                    </div>
+                    <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-4 text-center border border-slate-100 dark:border-slate-800">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">จำนวนคำ</div>
+                        <div id="resWords" class="text-2xl sm:text-3xl font-bold text-slate-700 dark:text-slate-200 mt-1">0</div>
+                    </div>
+                </div>
+
+                <!-- Problem Words Analysis -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <!-- Mistyped Words -->
+                    <div class="bg-rose-50/70 dark:bg-rose-950/25 border border-rose-200/70 dark:border-rose-900/50 rounded-2xl p-4">
+                        <h3 class="text-sm font-bold text-rose-700 dark:text-rose-400 flex items-center gap-2 mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            คำที่ผิดบ่อย / มีปัญหา
+                        </h3>
+                        <ul id="mistypedWordsList" class="space-y-2 text-sm max-h-40 overflow-y-auto pr-1">
+                            <!-- Filled dynamically -->
+                        </ul>
+                    </div>
+
+                    <!-- Slowest Words -->
+                    <div class="bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200/70 dark:border-amber-900/50 rounded-2xl p-4">
+                        <h3 class="text-sm font-bold text-amber-700 dark:text-amber-400 flex items-center gap-2 mb-3">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            คำที่พิมพ์ช้ากว่าค่าเฉลี่ย
+                        </h3>
+                        <ul id="slowestWordsList" class="space-y-2 text-sm max-h-40 overflow-y-auto pr-1">
+                            <!-- Filled dynamically -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <button id="practiceProblemWordsBtn" class="flex-1 px-5 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                        <span>ฝึกพิมพ์เฉพาะคำที่มีปัญหาใหม่</span>
+                    </button>
+                    <button id="newNormalRoundBtn" class="px-5 py-3.5 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white font-bold shadow-lg shadow-brand-500/25 flex items-center justify-center gap-2 transition-all active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span>เริ่มรอบใหม่</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Word Banks (TH & EN) ---
+        const WORD_BANKS = {
+            th: {
+                common: [
+                    "สวัสดี", "ขอบคุณ", "ประเทศไทย", "ความรัก", "ครอบครัว", "เพื่อน", "โรงเรียน", "ทำงาน",
+                    "อาหาร", "อร่อย", "เดินทาง", "ความสุข", "เวลา", "วันนี้", "พรุ่งนี้", "เมื่อวาน",
+                    "อากาศ", "ฝนตก", "แดดออก", "ท้องฟ้า", "ทะเล", "ภูเขา", "แม่น้ำ", "ต้นไม้",
+                    "ที่", "ญี่ปุ่น", "อื่นๆ", "น้ำ", "ก๋วยเตี๋ยว", "เสื้อผ้า", "ตั้งใจ", "เริ่มต้น",
+                    "ดอกไม้", "หนังสือ", "ดนตรี", "ภาพยนตร์", "โทรศัพท์", "คอมพิวเตอร์", "อินเทอร์เน็ต",
+                    "ความรู้", "พัฒนา", "สำเร็จ", "พยายาม", "อดทน", "เรียนรู้", "สุขภาพ", "รอยยิ้ม"
+                ],
+                sentences: [
+                    "ความพยายามอยู่ที่ไหน ความสำเร็จอยู่ที่นั่น",
+                    "การฝึกฝนทุกวันทำให้เราเก่งขึ้นได้อย่างรวดเร็ว",
+                    "เริ่มต้นวันนี้ดีกว่าผัดวันประกันพรุ่งไปเรื่อยๆ",
+                    "รอยยิ้มและการให้กำลังใจเป็นสิ่งที่มีคุณค่ามาก",
+                    "สุขภาพที่ดีเริ่มต้นจากการนอนหลับและทานอาหารที่มีประโยชน์",
+                    "เทคโนโลยีช่วยให้การเรียนรู้ในปัจจุบันสะดวกสบายยิ่งขึ้น",
+                    "อ่านหนังสือวันละนิดช่วยเปิดโลกทัศน์ให้กว้างไกลกว่าเดิม",
+                    "การจัดการเวลาที่ดีทำให้เรามีความสุขทั้งการทำงานและชีวิตส่วนตัว"
+                ],
+                tricky: [
+                    "อนุญาต", "สังเกต", "กะเพรา", "ก๋วยเตี๋ยว", "สัปดาห์", "อัปเดต", "อินเทอร์เน็ต",
+                    "เว็บไซต์", "คลินิก", "พลาสติก", "เบรก", "อีเมล", "ไอศกรีม", "ช็อกโกแลต",
+                    "ปรากฏการณ์", "อารยธรรม", "บรรยากาศ", "ประสบการณ์", "ประสิทธิภาพ", "ยุติธรรม",
+                    "อุปสรรค", "อัตโนมัติ", "ปฏิทิน", "สัญลักษณ์", "วัฒนธรรม", "อภิปราย", "พฤติกรรม",
+                    "กระตือรือร้น", "สร้างสรรค์", "วิวัฒนาการ", "อิทธิพล", "ความรับผิดชอบ", "สิ่งแวดล้อม",
+                    "เปลี่ยนแปลง", "เปรียบเทียบ", "เคลื่อนไหว", "เสียสละ", "พึ่งพา", "ชื่นชม", "แก้ไข"
+                ]
+            },
+            en: {
+                common: [
+                    "hello", "world", "practice", "typing", "speed", "accuracy", "focus", "keyboard",
+                    "morning", "evening", "friend", "family", "travel", "music", "coffee", "water",
+                    "learning", "future", "simple", "design", "modern", "system", "screen", "window",
+                    "success", "effort", "daily", "better", "faster", "smooth", "clean", "light",
+                    "nature", "forest", "ocean", "mountain", "river", "flower", "garden", "smile"
+                ],
+                sentences: [
+                    "Practice every day to build muscle memory and typing speed",
+                    "Keep your eyes on the screen and relax your fingers",
+                    "Consistency is more important than rushing through every word",
+                    "Good posture makes long typing sessions feel much easier",
+                    "Focus on accuracy first and speed will follow naturally",
+                    "Small improvements each day lead to remarkable results over time"
+                ],
+                tricky: [
+                    "algorithm", "asynchronous", "architecture", "benchmark", "compilation", "concurrency",
+                    "debugging", "deployment", "encryption", "framework", "infrastructure", "javascript",
+                    "kubernetes", "middleware", "optimization", "performance", "polymorphism", "refactoring",
+                    "repository", "scalability", "typescript", "virtualization", "websocket", "throughput"
+                ]
+            }
+        };
+
+        const MODE_LABELS = {
+            th: {
+                common: "คำศัพท์ทั่วไป",
+                sentences: "ประโยคภาษาไทย",
+                tricky: "คำยาก / สระซับซ้อน",
+                custom: "กำหนดข้อความเอง"
+            },
+            en: {
+                common: "Common Words",
+                sentences: "Sentences",
+                tricky: "Tech & Gaming",
+                custom: "Custom Text"
+            }
+        };
+
+        // --- App State ---
+        let state = {
+            lang: 'th',
+            mode: 'common',
+            wordCount: 20,
+            autoAdvance: false,
+            soundEnabled: true,
+            isRetryMode: false,
+            customWords: [],
+            
+            // Session data
+            words: [],             // Array of strings to type
+            currentIndex: 0,
+            wordStats: [],         // { word, startTime, endTime, durationMs, errors, backspaces, submittedCorrectly, typedValue }
+            sessionStartTime: null,
+            sessionTimerInterval: null,
+            isSessionActive: false,
+            isSessionFinished: false,
+            
+            // Live tracking
+            totalKeystrokes: 0,
+            totalErrors: 0,
+            problemWordsList: []   // Computed after session
+        };
+
+        // --- Sound Effects via Tone.js ---
+        let synthClick = null;
+        let synthError = null;
+        let synthSuccess = null;
+
+        function initAudio() {
+            if (typeof Tone === 'undefined' || synthClick) return;
+            try {
+                synthClick = new Tone.MembraneSynth({
+                    pitchDecay: 0.008,
+                    octaves: 2,
+                    envelope: { attack: 0.001, decay: 0.04, sustain: 0, release: 0.01 }
+                }).toDestination();
+                synthClick.volume.value = -16;
+
+                synthError = new Tone.Synth({
+                    oscillator: { type: 'sawtooth' },
+                    envelope: { attack: 0.005, decay: 0.08, sustain: 0, release: 0.05 }
+                }).toDestination();
+                synthError.volume.value = -20;
+
+                synthSuccess = new Tone.Synth({
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.005, decay: 0.12, sustain: 0, release: 0.1 }
+                }).toDestination();
+                synthSuccess.volume.value = -18;
+            } catch (e) {
+                console.warn("Audio init skipped:", e);
+            }
+        }
+
+        function playSound(type) {
+            if (!state.soundEnabled) return;
+            try {
+                if (!synthClick) initAudio();
+                if (Tone.context.state !== 'running') Tone.context.resume();
+                if (type === 'click' && synthClick) synthClick.triggerAttackRelease("C2", "32n");
+                if (type === 'error' && synthError) synthError.triggerAttackRelease("G2", "16n");
+                if (type === 'success' && synthSuccess) synthSuccess.triggerAttackRelease("C5", "16n");
+            } catch (e) { /* Ignore audio errors */ }
+        }
+
+        // --- DOM Elements ---
+        const wordsDisplay = document.getElementById('wordsDisplay');
+        const typingInput = document.getElementById('typingInput');
+        const liveWpm = document.getElementById('liveWpm');
+        const liveAccuracy = document.getElementById('liveAccuracy');
+        const liveTimer = document.getElementById('liveTimer');
+        const liveProgress = document.getElementById('liveProgress');
+        const langWarningBadge = document.getElementById('langWarningBadge');
+        const langWarningText = document.getElementById('langWarningText');
+        const capsWarningBadge = document.getElementById('capsWarningBadge');
+        const resultsModal = document.getElementById('resultsModal');
+        const retryBanner = document.getElementById('retryBanner');
+        const retryCountLabel = document.getElementById('retryCountLabel');
+        const customTextPanel = document.getElementById('customTextPanel');
+        const customTextarea = document.getElementById('customTextarea');
+
+        // --- Language Toggle ---
+        document.querySelectorAll('.lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const newLang = btn.dataset.lang;
+                if (newLang === state.lang) return;
+                state.lang = newLang;
+                state.isRetryMode = false;
+
+                // Update toggle pill styles
+                document.querySelectorAll('.lang-btn').forEach(b => {
+                    if (b.dataset.lang === state.lang) {
+                        b.className = "lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-brand-600 text-white shadow-sm";
+                    } else {
+                        b.className = "lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800";
+                    }
+                });
+
+                // Update font style for typing area based on language
+                if (state.lang === 'en') {
+                    wordsDisplay.classList.remove('font-thai');
+                    wordsDisplay.classList.add('font-mono');
+                    typingInput.placeholder = "Start typing the highlighted word... (Press Spacebar for next word)";
+                } else {
+                    wordsDisplay.classList.remove('font-mono');
+                    wordsDisplay.classList.add('font-thai');
+                    typingInput.placeholder = "เริ่มพิมพ์คำที่ไฮไลต์ที่นี่... (กด Spacebar เพื่อไปคำถัดไป)";
+                }
+
+                // Update mode button labels
+                const labels = MODE_LABELS[state.lang];
+                document.querySelectorAll('.mode-btn').forEach(mBtn => {
+                    const m = mBtn.dataset.mode;
+                    if (labels[m]) mBtn.textContent = labels[m];
+                });
+
+                setupSession();
+            });
+        });
+
+        // --- Theme Toggle ---
+        document.getElementById('themeToggleBtn').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // --- Sound Toggle ---
+        document.getElementById('soundToggleBtn').addEventListener('click', () => {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('soundOnIcon').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('soundOffIcon').classList.toggle('hidden', state.soundEnabled);
+        });
+
+        // --- Auto Advance Toggle ---
+        document.getElementById('autoAdvanceToggle').addEventListener('change', (e) => {
+            state.autoAdvance = e.target.checked;
+            typingInput.focus();
+        });
+
+        // --- Mode & Length Buttons ---
+        document.querySelectorAll('.mode-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mode = btn.dataset.mode;
+                if (mode === 'custom') {
+                    customTextPanel.classList.remove('hidden');
+                    customTextarea.focus();
+                } else {
+                    customTextPanel.classList.add('hidden');
+                    state.mode = mode;
+                    state.isRetryMode = false;
+                    updateModeButtonsUI();
+                    setupSession();
+                }
+            });
+        });
+
+        document.getElementById('cancelCustomBtn').addEventListener('click', () => {
+            customTextPanel.classList.add('hidden');
+            typingInput.focus();
+        });
+
+        document.getElementById('applyCustomBtn').addEventListener('click', () => {
+            const raw = customTextarea.value.trim();
+            if (!raw) return;
+            const parsed = raw.split(/\s+/).filter(w => w.length > 0);
+            if (parsed.length === 0) return;
+            state.customWords = parsed;
+            state.mode = 'custom';
+            state.isRetryMode = false;
+            customTextPanel.classList.add('hidden');
+            updateModeButtonsUI();
+            setupSession();
+        });
+
+        function updateModeButtonsUI() {
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                if (btn.dataset.mode === state.mode) {
+                    btn.className = "mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all bg-brand-600 text-white shadow-sm";
+                } else {
+                    btn.className = "mode-btn px-3.5 py-2 rounded-xl text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800";
+                }
+            });
+        }
+
+        document.querySelectorAll('.length-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.wordCount = parseInt(btn.dataset.length, 10);
+                state.isRetryMode = false;
+                document.querySelectorAll('.length-btn').forEach(b => {
+                    if (parseInt(b.dataset.length, 10) === state.wordCount) {
+                        b.className = "length-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all bg-white dark:bg-slate-700 text-brand-600 dark:text-brand-300 shadow-sm";
+                    } else {
+                        b.className = "length-btn px-3 py-1 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+                    }
+                });
+                setupSession();
+            });
+        });
+
+        // --- Helper: Shuffle Array ---
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // --- Build Word List ---
+        function generateWordList() {
+            if (state.isRetryMode && state.problemWordsList.length > 0) {
+                return shuffle(state.problemWordsList);
+            }
+            if (state.mode === 'custom' && state.customWords.length > 0) {
+                return [...state.customWords];
+            }
+            const langBank = WORD_BANKS[state.lang] || WORD_BANKS.th;
+            if (state.mode === 'sentences') {
+                const allWords = [];
+                const shuffledSentences = shuffle(langBank.sentences);
+                for (const s of shuffledSentences) {
+                    const parts = s.split(/\s+/);
+                    allWords.push(...parts);
+                    if (allWords.length >= state.wordCount) break;
+                }
+                return allWords.slice(0, state.wordCount);
+            }
+            const bank = langBank[state.mode] || langBank.common;
+            let result = [];
+            while (result.length < state.wordCount) {
+                result.push(...shuffle(bank));
+            }
+            return result.slice(0, state.wordCount);
+        }
+
+        // --- Setup / Reset Session ---
+        function setupSession() {
+            clearInterval(state.sessionTimerInterval);
+            state.words = generateWordList();
+            state.currentIndex = 0;
+            state.wordStats = state.words.map(w => ({
+                word: w,
+                startTime: null,
+                endTime: null,
+                durationMs: 0,
+                errors: 0,
+                backspaces: 0,
+                submittedCorrectly: null,
+                typedValue: ''
+            }));
+            state.sessionStartTime = null;
+            state.isSessionActive = false;
+            state.isSessionFinished = false;
+            state.totalKeystrokes = 0;
+            state.totalErrors = 0;
+
+            // Update UI
+            typingInput.value = '';
+            typingInput.disabled = false;
+            langWarningBadge.classList.add('hidden');
+            liveWpm.textContent = '0';
+            liveAccuracy.textContent = '100%';
+            liveTimer.textContent = '0.0s';
+            liveProgress.textContent = `0/${state.words.length}`;
+
+            if (state.isRetryMode) {
+                retryBanner.classList.remove('hidden');
+                retryCountLabel.textContent = state.words.length;
+            } else {
+                retryBanner.classList.add('hidden');
+            }
+
+            renderWords();
+            typingInput.focus();
+        }
+
+        // --- Render Words ---
+        function renderWords() {
+            wordsDisplay.innerHTML = '';
+            state.words.forEach((word, idx) => {
+                const span = document.createElement('span');
+                span.id = `word-${idx}`;
+                span.className = 'word-item';
+                if (idx === state.currentIndex) {
+                    span.classList.add('word-current');
+                    renderActiveWordCharacters(span, word, typingInput.value);
+                } else if (idx < state.currentIndex) {
+                    const stat = state.wordStats[idx];
+                    span.textContent = word;
+                    if (stat.submittedCorrectly) {
+                        span.classList.add('word-done-correct');
+                    } else {
+                        span.classList.add('word-done-error');
+                    }
+                } else {
+                    span.textContent = word;
+                }
+                wordsDisplay.appendChild(span);
+            });
+            scrollCurrentWordIntoView();
+        }
+
+        // --- Contiguous Word Rendering (Preserves Thai OpenType Shaping!) ---
+        function renderActiveWordCharacters(container, targetWord, typedValue) {
+            container.innerHTML = '';
+
+            // Always check prefix match as a contiguous string (NO per-character spans!)
+            const isPrefixMatch = targetWord.startsWith(typedValue);
+            const hasError = typedValue.length > 0 && !isPrefixMatch;
+
+            // Highlight entire active word container red if there is a mismatch
+            if (hasError) {
+                container.classList.add('word-current-error');
+            } else {
+                container.classList.remove('word-current-error');
+            }
+
+            // Build contiguous overlay: base target word + typed prefix overlay
+            const wrapper = document.createElement('span');
+            wrapper.className = 'word-overlay-wrapper';
+
+            const baseSpan = document.createElement('span');
+            baseSpan.className = hasError
+                ? 'text-rose-500/50 dark:text-rose-400/50'
+                : 'text-slate-400 dark:text-slate-500';
+            baseSpan.textContent = targetWord;
+            wrapper.appendChild(baseSpan);
+
+            // Overlay typed characters as a single contiguous string so tone marks stay attached
+            if (typedValue.length > 0 && isPrefixMatch) {
+                const typedSpan = document.createElement('span');
+                typedSpan.className = 'word-overlay-typed text-emerald-600 dark:text-emerald-400';
+                typedSpan.textContent = typedValue;
+                wrapper.appendChild(typedSpan);
+            }
+
+            container.appendChild(wrapper);
+            return hasError;
+        }
+
+        function scrollCurrentWordIntoView() {
+            const activeEl = document.getElementById(`word-${state.currentIndex}`);
+            if (activeEl) {
+                const containerRect = wordsDisplay.getBoundingClientRect();
+                const activeRect = activeEl.getBoundingClientRect();
+                if (activeRect.bottom > containerRect.bottom - 10 || activeRect.top < containerRect.top + 10) {
+                    activeEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        }
+
+        // --- Start Timer ---
+        function startSessionTimer() {
+            if (state.isSessionActive) return;
+            state.isSessionActive = true;
+            state.sessionStartTime = Date.now();
+            state.sessionTimerInterval = setInterval(updateLiveMetrics, 100);
+        }
+
+        function updateLiveMetrics() {
+            if (!state.sessionStartTime || state.isSessionFinished) return;
+            const elapsedSec = (Date.now() - state.sessionStartTime) / 1000;
+            liveTimer.textContent = `${elapsedSec.toFixed(1)}s`;
+
+            // Calculate WPM based on completed correct words or character ratio
+            const correctWords = state.wordStats.filter(s => s.submittedCorrectly === true).length;
+            const minutes = Math.max(elapsedSec / 60, 0.01);
+            const wpm = Math.round(correctWords / minutes);
+            liveWpm.textContent = wpm;
+
+            // Accuracy
+            const acc = state.totalKeystrokes > 0
+                ? Math.max(0, Math.round(((state.totalKeystrokes - state.totalErrors) / state.totalKeystrokes) * 100))
+                : 100;
+            liveAccuracy.textContent = `${acc}%`;
+        }
+
+        // --- Input & Keyboard Handling ---
+        wordsDisplay.addEventListener('click', () => typingInput.focus());
+
+        typingInput.addEventListener('keydown', (e) => {
+            if (state.isSessionFinished) return;
+
+            // Caps Lock detection
+            if (e.getModifierState && e.getModifierState('CapsLock')) {
+                capsWarningBadge.classList.remove('hidden');
+            } else {
+                capsWarningBadge.classList.add('hidden');
+            }
+
+            // Track Backspace as a minor struggle metric on the current word
+            if (e.key === 'Backspace' && typingInput.value.length > 0) {
+                const stat = state.wordStats[state.currentIndex];
+                if (stat) stat.backspaces += 1;
+            }
+
+            // Spacebar submits current word
+            if (e.key === ' ' && !e.isComposing) {
+                e.preventDefault();
+                if (typingInput.value.trim().length > 0) {
+                    submitCurrentWord();
+                }
+            }
+        });
+
+        typingInput.addEventListener('input', (e) => {
+            if (state.isSessionFinished) return;
+            const val = typingInput.value;
+
+            // Smart keyboard language detection (TH <-> EN)
+            if (state.lang === 'th' && /[a-zA-Z]/.test(val)) {
+                langWarningText.textContent = 'คุณกำลังพิมพ์ภาษาอังกฤษ ลองเปลี่ยนแป้นพิมพ์เป็นภาษาไทย';
+                langWarningBadge.classList.remove('hidden');
+            } else if (state.lang === 'en' && /[\u0E00-\u0E7F]/.test(val)) {
+                langWarningText.textContent = 'You are typing in Thai, switch keyboard to English';
+                langWarningBadge.classList.remove('hidden');
+            } else {
+                langWarningBadge.classList.add('hidden');
+            }
+
+            // Start timers on first input
+            startSessionTimer();
+            const stat = state.wordStats[state.currentIndex];
+            if (!stat.startTime) {
+                stat.startTime = Date.now();
+            }
+
+            state.totalKeystrokes += 1;
+
+            // Update visual feedback for active word
+            const activeEl = document.getElementById(`word-${state.currentIndex}`);
+            const targetWord = state.words[state.currentIndex];
+            if (activeEl) {
+                const hasError = renderActiveWordCharacters(activeEl, targetWord, val);
+                if (hasError) {
+                    state.totalErrors += 1;
+                    stat.errors += 1;
+                    playSound('error');
+                } else {
+                    playSound('click');
+                }
+            }
+
+            // Auto-advance if enabled and word matches exactly
+            if (state.autoAdvance && val === targetWord) {
+                submitCurrentWord();
+            }
+        });
+
+        // --- Submit Current Word ---
+        function submitCurrentWord() {
+            const stat = state.wordStats[state.currentIndex];
+            const targetWord = state.words[state.currentIndex];
+            const typed = typingInput.value.trim();
+
+            stat.endTime = Date.now();
+            stat.durationMs = stat.startTime ? (stat.endTime - stat.startTime) : 0;
+            stat.typedValue = typed;
+            stat.submittedCorrectly = (typed === targetWord);
+
+            if (stat.submittedCorrectly) {
+                playSound('success');
+            } else {
+                stat.errors += 1;
+                playSound('error');
+            }
+
+            typingInput.value = '';
+            state.currentIndex += 1;
+            liveProgress.textContent = `${state.currentIndex}/${state.words.length}`;
+
+            if (state.currentIndex >= state.words.length) {
+                finishSession();
+            } else {
+                renderWords();
+            }
+        }
+
+        // --- Finish Session & Analyze Problem Words ---
+        function finishSession() {
+            state.isSessionFinished = true;
+            clearInterval(state.sessionTimerInterval);
+            typingInput.disabled = true;
+
+            const totalTimeSec = (Date.now() - state.sessionStartTime) / 1000;
+            const correctCount = state.wordStats.filter(s => s.submittedCorrectly).length;
+            const wpm = Math.round(correctCount / Math.max(totalTimeSec / 60, 0.01));
+            const accuracy = state.totalKeystrokes > 0
+                ? Math.max(0, Math.round(((state.totalKeystrokes - state.totalErrors) / state.totalKeystrokes) * 100))
+                : 100;
+
+            // Populate summary stats
+            document.getElementById('resWpm').textContent = wpm;
+            document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+            document.getElementById('resTime').textContent = `${totalTimeSec.toFixed(1)}s`;
+            document.getElementById('resWords').textContent = `${correctCount}/${state.words.length}`;
+
+            // Calculate average time per word
+            const validDurations = state.wordStats.map(s => s.durationMs).filter(d => d > 0);
+            const avgDurationMs = validDurations.length > 0
+                ? validDurations.reduce((a, b) => a + b, 0) / validDurations.length
+                : 2000;
+
+            // 1. Mistyped / Struggled words
+            const mistyped = state.wordStats
+                .filter(s => !s.submittedCorrectly || s.errors > 0 || s.backspaces > 0)
+                .sort((a, b) => (b.errors + b.backspaces) - (a.errors + a.backspaces));
+
+            const mistypedListEl = document.getElementById('mistypedWordsList');
+            mistypedListEl.innerHTML = '';
+            if (mistyped.length === 0) {
+                mistypedListEl.innerHTML = `<li class="text-slate-500 dark:text-slate-400 italic">ยอดเยี่ยม! ไม่มีคำที่พิมพ์ผิดเลย</li>`;
+            } else {
+                mistyped.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = "flex items-center justify-between bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-rose-100 dark:border-rose-900/40";
+                    const countText = !item.submittedCorrectly ? 'ส่งผิด' : `ผิด/ลบ ${item.errors + item.backspaces} ครั้ง`;
+                    li.innerHTML = `<span class="font-semibold text-slate-800 dark:text-slate-100">${item.word}</span><span class="text-xs font-medium text-rose-600 dark:text-rose-400">${countText}</span>`;
+                    mistypedListEl.appendChild(li);
+                });
+            }
+
+            // 2. Slowest words (above average time, top 6)
+            const slowest = [...state.wordStats]
+                .filter(s => s.durationMs > avgDurationMs * 1.15)
+                .sort((a, b) => b.durationMs - a.durationMs)
+                .slice(0, 6);
+
+            const slowestListEl = document.getElementById('slowestWordsList');
+            slowestListEl.innerHTML = '';
+            if (slowest.length === 0) {
+                slowestListEl.innerHTML = `<li class="text-slate-500 dark:text-slate-400 italic">ความเร็วสม่ำเสมอทุกคำดีมาก!</li>`;
+            } else {
+                slowest.forEach(item => {
+                    const li = document.createElement('li');
+                    li.className = "flex items-center justify-between bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-amber-100 dark:border-amber-900/40";
+                    li.innerHTML = `<span class="font-semibold text-slate-800 dark:text-slate-100">${item.word}</span><span class="text-xs font-medium text-amber-600 dark:text-amber-400">${(item.durationMs / 1000).toFixed(2)}s</span>`;
+                    slowestListEl.appendChild(li);
+                });
+            }
+
+            // Combine unique problem words for Targeted Retry
+            const problemSet = new Set([
+                ...mistyped.map(s => s.word),
+                ...slowest.map(s => s.word)
+            ]);
+            state.problemWordsList = Array.from(problemSet);
+
+            const retryBtn = document.getElementById('practiceProblemWordsBtn');
+            if (state.problemWordsList.length === 0) {
+                retryBtn.disabled = true;
+                retryBtn.querySelector('span').textContent = 'ไม่มีคำที่มีปัญหาในรอบนี้!';
+            } else {
+                retryBtn.disabled = false;
+                retryBtn.querySelector('span').textContent = `ฝึกพิมพ์เฉพาะคำที่มีปัญหาใหม่ (${state.problemWordsList.length} คำ)`;
+            }
+
+            resultsModal.classList.remove('hidden');
+        }
+
+        // --- Buttons & Modal Controls ---
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            setupSession();
+        });
+
+        document.getElementById('exitRetryBtn').addEventListener('click', () => {
+            state.isRetryMode = false;
+            setupSession();
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            resultsModal.classList.add('hidden');
+        });
+
+        document.getElementById('newNormalRoundBtn').addEventListener('click', () => {
+            resultsModal.classList.add('hidden');
+            state.isRetryMode = false;
+            setupSession();
+        });
+
+        document.getElementById('practiceProblemWordsBtn').addEventListener('click', () => {
+            if (state.problemWordsList.length === 0) return;
+            resultsModal.classList.add('hidden');
+            state.isRetryMode = true;
+            setupSession();
+        });
+
+        // Initial Load
+        window.addEventListener('DOMContentLoaded', () => {
+            setupSession();
+        });
+    </script>
+</body>
+</html>
